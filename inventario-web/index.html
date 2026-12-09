@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventario POS — Gestión y Punto de Venta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Fondo ambiental con iluminación sutil para efecto glassmorphism -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-cyan"></div>
+    <div class="ambient-orb orb-indigo"></div>
+    <div class="ambient-orb orb-teal"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- =========================================================
+       BARRA DE NAVEGACIÓN SUPERIOR (TOPBAR GLASS)
+       ========================================================= -->
+  <header class="topbar-nav">
+    <div class="topbar-inner">
+      <!-- Marca / Logo -->
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h2>Inventario <span>POS</span></h2>
+          <p>Ventas &amp; Almacén</p>
+        </div>
+      </div>
+
+      <!-- Menú Horizontal de Pestañas -->
+      <nav class="nav-wrapper" id="main-nav" aria-label="Navegación principal">
+        <ul class="nav-menu">
+          <li class="nav-item active" data-target="tab-pos">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                <line x1="2" y1="10" x2="22" y2="10"></line>
+              </svg>
+            </span>
+            <span>Punto de Venta</span>
+          </li>
+          <li class="nav-item" data-target="tab-productos">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+            </span>
+            <span>Productos &amp; Stock</span>
+          </li>
+          <li class="nav-item" data-target="tab-compras">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </span>
+            <span>Compras / Entradas</span>
+          </li>
+          <li class="nav-item" data-target="tab-historial">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+            </span>
+            <span>Historial de Ventas</span>
+          </li>
+          <li class="nav-item" data-target="tab-catalogos">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </span>
+            <span>Categorías &amp; Empleados</span>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Estado de API y Acciones Rápidas -->
+      <div class="topbar-actions">
+        <div class="server-status-card" title="Estado de conexión con la API REST">
+          <span id="status-indicator" class="status-indicator status-offline"></span>
+          <span id="status-text">Verificando API (8081)...</span>
+        </div>
+
+        <button class="btn btn-ghost btn-icon-label" onclick="location.reload()" title="Recargar datos">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span class="hide-sm">Refrescar</span>
+        </button>
+
+        <button class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="Abrir menú" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       CONTENEDOR PRINCIPAL DE VISTAS
+       ========================================================= -->
+  <div class="main-wrapper">
+    <div class="page-header-bar">
+      <div class="page-header-left">
+        <span class="page-eyebrow">Panel Operativo</span>
+        <h1 id="page-title">Punto de Venta</h1>
+      </div>
+      <div class="page-header-meta">
+        <span class="meta-chip" id="live-clock">--:--</span>
+      </div>
+    </div>
+
+    <main class="content">
+
+      <!-- =========================================================
+           1. PESTAÑA: PUNTO DE VENTA (POS)
+           ========================================================= -->
+      <section id="tab-pos" class="tab-pane active">
+        <div class="pos-container">
+          <!-- Columna Izquierda: Catálogo y Buscador -->
+          <div class="pos-products-panel">
+            <div class="card pos-toolbar-card">
+              <div class="pos-search-bar">
+                <div class="input-with-icon input-barcode">
+                  <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 5v14"></path>
+                    <path d="M8 5v14"></path>
+                    <path d="M12 5v14"></path>
+                    <path d="M17 5v14"></path>
+                    <path d="M21 5v14"></path>
+                  </svg>
+                  <input type="text" id="pos-barcode-input" class="form-control" placeholder="Escanear código de barras y presionar Enter...">
+                  <kbd class="input-kbd">Enter</kbd>
+                </div>
+
+                <div class="input-with-icon input-search">
+                  <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <input type="text" id="pos-search-input" class="form-control" placeholder="Buscar producto por nombre o código..." oninput="filterPOSProducts()">
+                </div>
+              </div>
+            </div>
+
+            <div class="pos-products-grid" id="pos-grid">
+              <!-- Renderizado dinámico de tarjetas de producto -->
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Ticket / Carrito de Cobro -->
+          <aside class="pos-ticket-panel">
+            <div class="pos-ticket-header">
+              <div class="form-group ticket-cashier-group">
+                <label for="pos-empleado-select">
+                  <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  Cajero / Empleado en turno
+                </label>
+                <select id="pos-empleado-select" class="form-control select-compact">
+                  <option value="">Cargando empleados...</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pos-ticket-subheader">
+              <h4>Detalle de Venta</h4>
+              <span id="pos-ticket-count" class="badge badge-blue">0 items</span>
+            </div>
+
+            <div class="pos-ticket-items" id="pos-ticket-items">
+              <div class="empty-cart-state">
+                El carrito está vacío.<br>Haz clic en los productos para agregarlos.
+              </div>
+            </div>
+
+            <div class="pos-ticket-footer">
+              <div class="ticket-total-row">
+                <span class="ticket-total-label">Total a Cobrar</span>
+                <span id="pos-ticket-total" class="ticket-total-amount">$0.00</span>
+              </div>
+              <div class="ticket-actions-row">
+                <button class="btn btn-secondary" onclick="clearCart()" title="Vaciar carrito">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                  Vaciar
+                </button>
+                <button class="btn btn-success btn-block" onclick="submitSale()">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  Cobrar Venta
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           2. PESTAÑA: PRODUCTOS & INVENTARIO
+           ========================================================= -->
+      <section id="tab-productos" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-icon-box icon-cyan">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                  <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+              </div>
+              <div>
+                <h3 class="card-title">Catálogo de Productos y Existencias</h3>
+                <p class="card-subtitle">Administra precios, códigos de barras, disponibilidad y stock mínimo</p>
+              </div>
+            </div>
+            <div class="card-actions">
+              <div class="btn-segmented">
+                <button class="btn btn-secondary btn-sm" onclick="loadProductsTable(false)">Todos</button>
+                <button class="btn btn-warning-soft btn-sm" onclick="loadProductsTable(true)">
+                  <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                  Solo Bajo Stock
+                </button>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openModalProduct()">
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Nuevo Producto
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Cód. Barras</th>
+                  <th>Nombre Producto</th>
+                  <th>Categoría</th>
+                  <th>P. Compra</th>
+                  <th>P. Venta</th>
+                  <th>Existencias</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="productos-table-body">
+                <tr><td colspan="9" class="table-empty-cell">Cargando inventario...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           3. PESTAÑA: COMPRAS / ENTRADAS DE ALMACÉN
+           ========================================================= -->
+      <section id="tab-compras" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-icon-box icon-indigo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+              </div>
+              <div>
+                <h3 class="card-title">Registro de Compras y Abastecimiento</h3>
+                <p class="card-subtitle">Control de entradas a almacén e historial de reposición</p>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-primary" onclick="openModalPurchase()">
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Registrar Compra
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Fecha de Compra</th>
+                  <th>Comprador / Empleado</th>
+                  <th>Renglones</th>
+                  <th>Total Compra</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="compras-table-body">
+                <tr><td colspan="6" class="table-empty-cell">Cargando compras...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           4. PESTAÑA: HISTORIAL GENERAL
+           ========================================================= -->
+      <section id="tab-historial" class="tab-pane">
+        <div class="stack-layout">
+          <!-- Historial Ventas -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <div class="card-icon-box icon-emerald">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                    <line x1="2" y1="10" x2="22" y2="10"></line>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="card-title">Historial de Ventas Realizadas</h3>
+                  <p class="card-subtitle">Consulta comprobantes emitidos o revierte operaciones</p>
+                </div>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID Venta</th>
+                    <th>Fecha y Hora</th>
+                    <th>Empleado / Cajero</th>
+                    <th>Artículos</th>
+                    <th>Total Cobrado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="historial-ventas-body">
+                  <tr><td colspan="6" class="table-empty-cell">Cargando ventas...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Historial Compras -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <div class="card-icon-box icon-indigo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="card-title">Historial de Compras a Proveedores</h3>
+                  <p class="card-subtitle">Resumen consolidado de entradas registradas</p>
+                </div>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID Compra</th>
+                    <th>Fecha</th>
+                    <th>Encargado</th>
+                    <th>Artículos</th>
+                    <th>Total Pagado</th>
+                  </tr>
+                </thead>
+                <tbody id="historial-compras-body">
+                  <tr><td colspan="5" class="table-empty-cell">Cargando historial de compras...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           5. PESTAÑA: CATÁLOGOS (CATEGORÍAS Y EMPLEADOS)
+           ========================================================= -->
+      <section id="tab-catalogos" class="tab-pane">
+        <div class="catalogos-grid">
+          <!-- Categorías -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <div class="card-icon-box icon-cyan">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                    <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="card-title">Categorías de Productos</h3>
+                  <p class="card-subtitle">Clasificación del inventario</p>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openModalCategory()">
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Nueva Categoría
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Descripción</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="categorias-table-body">
+                  <tr><td colspan="4" class="table-empty-cell">Cargando categorías...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Empleados -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <div class="card-icon-box icon-indigo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="card-title">Personal y Empleados</h3>
+                  <p class="card-subtitle">Operadores de caja y compras</p>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openModalEmployee()">
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Nuevo Empleado
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nombre Completo</th>
+                    <th>Fecha Nacimiento</th>
+                    <th>Sexo</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="empleados-table-body">
+                  <tr><td colspan="5" class="table-empty-cell">Cargando empleados...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MODALES GLASSMORPHISM
+       ========================================================= -->
+
+  <!-- Modal Producto (Crear / Editar) -->
+  <div id="modal-producto" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-prod-title">Registrar Producto</h3>
+        <button class="modal-close" onclick="closeModal('modal-producto')" aria-label="Cerrar">&times;</button>
+      </div>
+      <form id="prod-form" onsubmit="saveProduct(event)">
+        <input type="hidden" id="prod-id">
+        <div class="form-group">
+          <label for="prod-nombre">Nombre del Producto *</label>
+          <input type="text" id="prod-nombre" class="form-control" placeholder="Ej. Mouse Inalámbrico" required maxlength="45">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="prod-codigo">Código de Barras *</label>
+            <input type="text" id="prod-codigo" class="form-control font-mono" placeholder="Ej. 7501234567890" required maxlength="30">
+          </div>
+          <div class="form-group">
+            <label for="prod-categoria">Categoría *</label>
+            <select id="prod-categoria" class="form-control" required>
+              <option value="">Seleccione categoría...</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="prod-precio-compra">Precio Compra ($) *</label>
+            <input type="number" id="prod-precio-compra" class="form-control font-mono" placeholder="100.00" step="0.01" min="0" required>
+          </div>
+          <div class="form-group">
+            <label for="prod-precio-venta">Precio Venta ($) *</label>
+            <input type="number" id="prod-precio-venta" class="form-control font-mono" placeholder="150.00" step="0.01" min="0" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="prod-stock">Stock Inicial *</label>
+          <input type="number" id="prod-stock" class="form-control font-mono" placeholder="50" min="0" required>
+        </div>
+        <div class="form-group toggle-field">
+          <input type="checkbox" id="prod-habilitado" class="toggle-switch" checked>
+          <label for="prod-habilitado">Producto Habilitado para Venta</label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-producto')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Producto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Compra (Abastecimiento) -->
+  <div id="modal-compra" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Registrar Compra a Proveedor</h3>
+        <button class="modal-close" onclick="closeModal('modal-compra')" aria-label="Cerrar">&times;</button>
+      </div>
+      <form id="compra-form" onsubmit="savePurchase(event)">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="compra-empleado">Empleado Comprador *</label>
+            <select id="compra-empleado" class="form-control" required>
+              <option value="">Seleccione empleado...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="compra-fecha">Fecha de Compra *</label>
+            <input type="date" id="compra-fecha" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="compra-producto">Producto a Abastecer *</label>
+          <select id="compra-producto" class="form-control" required>
+            <option value="">Seleccione producto...</option>
+          </select>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="compra-precio">Costo Unitario ($) *</label>
+            <input type="number" id="compra-precio" class="form-control font-mono" placeholder="Ej. 120.00" step="0.01" min="0" required>
+          </div>
+          <div class="form-group">
+            <label for="compra-cantidad">Cantidad a Ingresar *</label>
+            <input type="number" id="compra-cantidad" class="form-control font-mono" placeholder="Ej. 20" min="1" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-compra')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Ingresar al Inventario</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Categoría -->
+  <div id="modal-categoria" class="modal">
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h3>Registrar Categoría</h3>
+        <button class="modal-close" onclick="closeModal('modal-categoria')" aria-label="Cerrar">&times;</button>
+      </div>
+      <form id="cat-form" onsubmit="saveCategory(event)">
+        <div class="form-group">
+          <label for="cat-desc">Descripción de Categoría *</label>
+          <input type="text" id="cat-desc" class="form-control" placeholder="Ej. Lácteos y Quesos" required maxlength="45">
+        </div>
+        <div class="form-group toggle-field">
+          <input type="checkbox" id="cat-habilitada" class="toggle-switch" checked>
+          <label for="cat-habilitada">Categoría Habilitada</label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-categoria')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Categoría</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Empleado -->
+  <div id="modal-empleado" class="modal">
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h3>Registrar Empleado</h3>
+        <button class="modal-close" onclick="closeModal('modal-empleado')" aria-label="Cerrar">&times;</button>
+      </div>
+      <form id="emp-form" onsubmit="saveEmployee(event)">
+        <div class="form-group">
+          <label for="emp-nombre">Nombre Completo *</label>
+          <input type="text" id="emp-nombre" class="form-control" placeholder="Ej. Sofía Hernández" required maxlength="45">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="emp-fecha">Fecha de Nacimiento</label>
+            <input type="date" id="emp-fecha" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="emp-sexo">Sexo</label>
+            <select id="emp-sexo" class="form-control">
+              <option value="M">Masculino (M)</option>
+              <option value="F">Femenino (F)</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-empleado')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Empleado</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Recibo de Venta (Ticket) -->
+  <div id="modal-receipt" class="modal">
+    <div class="modal-content modal-receipt-box">
+      <div class="modal-header">
+        <h3>Comprobante de Venta</h3>
+        <button class="modal-close" onclick="closeModal('modal-receipt')" aria-label="Cerrar">&times;</button>
+      </div>
+      <div id="receipt-content"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-receipt')">Cerrar</button>
+        <button class="btn btn-primary" onclick="window.print()">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Imprimir Ticket
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Mejoras de interfaz: menú móvil, tecla Escape para modales y reloj en vivo
+    (function () {
+      const toggleBtn = document.getElementById('mobile-menu-toggle');
+      const mainNav = document.getElementById('main-nav');
+
+      if (toggleBtn && mainNav) {
+        toggleBtn.addEventListener('click', () => {
+          const isOpen = mainNav.classList.toggle('open');
+          toggleBtn.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        mainNav.querySelectorAll('.nav-item').forEach(item => {
+          item.addEventListener('click', () => {
+            mainNav.classList.remove('open');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.modal.active').forEach(m => m.classList.remove('active'));
+        }
+      });
+
+      const clockEl = document.getElementById('live-clock');
+      function updateClock() {
+        if (!clockEl) return;
+        const now = new Date();
+        clockEl.textContent = now.toLocaleDateString('es-MX', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short'
+        }) + ' · ' + now.toLocaleTimeString('es-MX', {
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
+    })();
+  </script>
+</body>
+</html>

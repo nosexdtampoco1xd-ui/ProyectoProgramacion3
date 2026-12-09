@@ -1,0 +1,212 @@
+### ===================================================================
+### ARCHIVO DE PRUEBAS HTTP (IntelliJ IDEA / VS Code REST Client)
+### API REST Inventario y Punto de Venta (inventariodb)
+### ===================================================================
+
+@baseUrl = http://localhost:8081/api
+
+### -------------------------------------------------------------------
+### 1. CATEGORÍAS
+### -------------------------------------------------------------------
+
+### Listar todas las categorías
+GET {{baseUrl}}/categorias
+
+### Listar solo categorías habilitadas
+GET {{baseUrl}}/categorias/habilitadas
+
+### Obtener categoría por ID
+GET {{baseUrl}}/categorias/1
+
+### Crear una nueva categoría
+POST {{baseUrl}}/categorias
+Content-Type: application/json
+
+{
+  "descripcion": "Lácteos y Derivados",
+  "habilitada": true
+}
+
+### Actualizar una categoría
+PUT {{baseUrl}}/categorias/1
+Content-Type: application/json
+
+{
+  "descripcion": "Electrónica, Cómputo y Telefonía",
+  "habilitada": true
+}
+
+### Alternar estado (habilitar / deshabilitar)
+PATCH {{baseUrl}}/categorias/1/toggle
+
+### Buscar categorías por descripción
+GET {{baseUrl}}/categorias/buscar?descripcion=alim
+
+
+### -------------------------------------------------------------------
+### 2. PRODUCTOS
+### -------------------------------------------------------------------
+
+### Listar todos los productos
+GET {{baseUrl}}/productos
+
+### Listar solo productos habilitados
+GET {{baseUrl}}/productos/habilitados
+
+### Obtener producto por ID
+GET {{baseUrl}}/productos/1
+
+### Buscar por código de barras
+GET {{baseUrl}}/productos/codigo/7501234567890
+
+### Listar productos de una categoría
+GET {{baseUrl}}/productos/categoria/1
+
+### Alerta: Productos con bajo stock (menor o igual a 20)
+GET {{baseUrl}}/productos/bajo-stock?limite=20
+
+### Crear un nuevo producto
+POST {{baseUrl}}/productos
+Content-Type: application/json
+
+{
+  "nombre": "Teclado Mecánico RGB",
+  "precioCompra": 450.00,
+  "codigoBarras": "7509998887776",
+  "stock": 25,
+  "habilitado": true,
+  "idCategoria": 1,
+  "precioVenta": 899.00
+}
+
+### Actualizar un producto
+PUT {{baseUrl}}/productos/1
+Content-Type: application/json
+
+{
+  "nombre": "Laptop Dell Inspiron 15 Pro",
+  "precioCompra": 9800.00,
+  "codigoBarras": "7501234567890",
+  "stock": 14,
+  "habilitado": true,
+  "idCategoria": 1,
+  "precioVenta": 14500.00
+}
+
+### Alternar estado habilitado/deshabilitado de producto
+PATCH {{baseUrl}}/productos/1/toggle
+
+### Buscar productos por nombre
+GET {{baseUrl}}/productos/buscar?nombre=Dell
+
+
+### -------------------------------------------------------------------
+### 3. EMPLEADOS
+### -------------------------------------------------------------------
+
+### Listar todos los empleados
+GET {{baseUrl}}/empleados
+
+### Obtener empleado por ID
+GET {{baseUrl}}/empleados/1
+
+### Registrar un nuevo empleado
+POST {{baseUrl}}/empleados
+Content-Type: application/json
+
+{
+  "nombre": "María Fernanda López",
+  "fechaNacimiento": "1998-08-14",
+  "sexo": "F"
+}
+
+### Actualizar empleado
+PUT {{baseUrl}}/empleados/1
+Content-Type: application/json
+
+{
+  "nombre": "Carlos Mendoza Ruiz",
+  "fechaNacimiento": "1990-05-15",
+  "sexo": "M"
+}
+
+### Buscar empleados por nombre
+GET {{baseUrl}}/empleados/buscar?nombre=Carlos
+
+
+### -------------------------------------------------------------------
+### 4. VENTAS (PUNTO DE VENTA Y DESCUENTO DE INVENTARIO)
+### -------------------------------------------------------------------
+
+### Listar todas las ventas con sus detalles
+GET {{baseUrl}}/ventas
+
+### Obtener venta por ID
+GET {{baseUrl}}/ventas/1
+
+### Listar ventas por empleado
+GET {{baseUrl}}/ventas/empleado/2
+
+### Filtrar ventas por rango de fechas (ISO-8601)
+GET {{baseUrl}}/ventas/rango?inicio=2026-11-01T00:00:00&fin=2026-11-30T23:59:59
+
+### Registrar una nueva venta (valida y descuenta existencias automáticamente)
+POST {{baseUrl}}/ventas
+Content-Type: application/json
+
+{
+  "idEmpleado": 2,
+  "detalles": [
+    {
+      "idProducto": 1,
+      "cantidad": 1
+    },
+    {
+      "idProducto": 2,
+      "cantidad": 2
+    }
+  ]
+}
+
+### Cancelar venta (reintegra las existencias al inventario)
+DELETE {{baseUrl}}/ventas/1
+
+
+### -------------------------------------------------------------------
+### 5. COMPRAS (ABASTECIMIENTO Y AUMENTO DE INVENTARIO)
+### -------------------------------------------------------------------
+
+### Listar todas las compras
+GET {{baseUrl}}/compras
+
+### Obtener compra por ID con su desglose
+GET {{baseUrl}}/compras/1
+
+### Listar compras por empleado
+GET {{baseUrl}}/compras/empleado/1
+
+### Filtrar compras por rango de fechas (YYYY-MM-DD)
+GET {{baseUrl}}/compras/rango?inicio=2026-11-01&fin=2026-11-30
+
+### Registrar una nueva compra (aumenta stock automáticamente)
+POST {{baseUrl}}/compras
+Content-Type: application/json
+
+{
+  "idEmpleado": 1,
+  "detalles": [
+    {
+      "idProducto": 1,
+      "precioCompra": 9600.00,
+      "cantidad": 5
+    },
+    {
+      "idProducto": 3,
+      "precioCompra": 62.00,
+      "cantidad": 50
+    }
+  ]
+}
+
+### Cancelar compra (revierte el stock ingresado)
+DELETE {{baseUrl}}/compras/1
